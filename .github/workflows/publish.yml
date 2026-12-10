@@ -1,35 +1,60 @@
 name: Publish
 
 on:
-  release:
-    types: [published]
+  push:
+    branches:
+      - master
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing release tag to publish (e.g. v3.6.4)
-        required: true
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
 
 permissions:
   contents: read
-  id-token: write
-
-concurrency:
-  group: publish-${{ github.event.release.tag_name || inputs.tag }}
-  cancel-in-progress: false
 
 jobs:
-  publish:
+  check:
     timeout-minutes: ${{ fromJSON(vars.GHA_DEFAULT_TIMEOUT) }}
-    name: publish
-    # npm trusted publishing only works on GitHub-hosted runners
+    name: check version
     runs-on: ubuntu-latest
-    environment: npm
-    env:
-      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      publish: ${{ steps.check.outputs.publish }}
     steps:
       - uses: actions/checkout@ee0669bd1cc54295c223e0bb666b733df41de1c5
         with:
-          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - name: Check if package.json version is on npm
+        id: check
+        run: |
+          name=$(jq -r .name package.json)
+          version=$(jq -r .version package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]; then
+            echo "$name@$version is already on npm, nothing to publish"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$name@$version is not on npm, publishing"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish:
+    timeout-minutes: ${{ fromJSON(vars.GHA_DEFAULT_TIMEOUT) }}
+    name: publish
+    needs: check
+    if: needs.check.outputs.publish == 'true'
+    # npm trusted publishing only works on GitHub-hosted runners
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@ee0669bd1cc54295c223e0bb666b733df41de1c5
+        with:
           persist-credentials: false
       - uses: actions/setup-node@f1f314fca9dfce2769ece7d933488f076716723e
         with:
@@ -38,13 +63,6 @@ jobs:
       # trusted publishing (OIDC) requires npm >= 11.5.1
       - name: Upgrade npm
         run: npm install -g npm@^11.5.1
-      - name: Verify tag matches package.json version
-        run: |
-          version="v$(jq -r .version package.json)"
-          if [ "$version" != "$TAG" ]; then
-            echo "::error::Tag $TAG does not match package.json version $version"
-            exit 1
-          fi
       - name: install
         run: npm ci
       - name: lint
@@ -53,3 +71,14 @@ jobs:
         run: npm test
       - name: publish
         run: npm publish
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Release v$VERSION already exists"
+            exit 0
+          fi
+          awk -v heading="## [$VERSION]" 'index($0, heading) == 1 {found=1; next} /^## \[/ {found=0} found' CHANGELOG.md > release-notes.md
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file release-notes.md

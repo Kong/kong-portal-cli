@@ -112,11 +112,10 @@ For other issues, [submit a support ticket][kong-support].
 
 ### Releasing
 
-1. Open a `💎 release X.Y.Z` PR that bumps `version` in `package.json` / `package-lock.json` and updates `CHANGELOG.md`.
-2. After it merges, create a GitHub Release with tag `vX.Y.Z` on the merge commit.
-3. Publishing the release triggers the [Publish workflow][publish-workflow], which publishes to npm via [trusted publishing][npm-trusted-publishing] (OIDC, with provenance). No npm token or local `npm publish` is needed.
+1. Open a `💎 release X.Y.Z` PR that bumps `version` in `package.json` / `package-lock.json` and adds a `## [X.Y.Z]` section to `CHANGELOG.md`.
+2. Merge it. The [Publish workflow][publish-workflow] runs on every push to `master` and, when the `package.json` version is not yet on npm, publishes it via [trusted publishing][npm-trusted-publishing] (OIDC, with provenance) and creates the `vX.Y.Z` GitHub Release from the CHANGELOG section. No npm token or local `npm publish` is needed.
 
-To (re)publish an existing release, run the Publish workflow manually with the release tag.
+Merges that don't change the version publish nothing.
 
 [clipanion]: https://github.com/arcanis/clipanion
 [sync-script]: https://github.com/Kong/kong-portal-templates/blob/81382f2c7887cf57bb040a6af5ca716b83cc74f3/bin/sync.js
