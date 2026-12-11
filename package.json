@@ -62,6 +62,13 @@
     "node": ">=20"
   },
   "tap": {
-    "allow-incomplete-coverage": true
+    "allow-incomplete-coverage": true,
+    "coverage-exclude": [
+      "bin/**"
+    ],
+    "lines": 98,
+    "branches": 90,
+    "functions": 100,
+    "statements": 98
   }
 }
