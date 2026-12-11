@@ -1,4 +1,4 @@
-import tap from 'tap'
+import { test } from '../test'
 import { mkdir, mkdtemp, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
@@ -50,7 +50,7 @@ const setup = async (t): Promise<{ saved: FileResource[]; deleted: FileResource[
   return { saved, deleted }
 }
 
-tap.test('deploy uploads every file group with their contents', async (t) => {
+test('deploy uploads every file group with their contents', async (t) => {
   const { saved } = await setup(t)
   await deploy({ workspace: 'example', preserve: true })
   t.same(saved.map((file) => file.resource?.path || file.path).sort(), [
@@ -65,7 +65,7 @@ tap.test('deploy uploads every file group with their contents', async (t) => {
   t.end()
 })
 
-tap.test('deploy honors skip paths and ignored specs', async (t) => {
+test('deploy honors skip paths and ignored specs', async (t) => {
   const { saved } = await setup(t)
   await deploy({ workspace: 'example', preserve: true, ignoreSpecs: true, skipPath: ['content', 'other'] })
   t.same(saved.map((file) => file.path).sort(), [
@@ -76,7 +76,7 @@ tap.test('deploy honors skip paths and ignored specs', async (t) => {
   t.end()
 })
 
-tap.test('deploy wipes first unless preserve is set and propagates failures', async (t) => {
+test('deploy wipes first unless preserve is set and propagates failures', async (t) => {
   const { saved, deleted } = await setup(t)
   await deploy({ workspace: 'example', preserve: false })
   t.same(
@@ -96,7 +96,7 @@ tap.test('deploy wipes first unless preserve is set and propagates failures', as
   t.end()
 })
 
-tap.test('deploy reports a missing workspace', async (t) => {
+test('deploy reports a missing workspace', async (t) => {
   const originalInit = Workspace.init
   t.teardown(() => {
     Workspace.init = originalInit

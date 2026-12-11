@@ -2,6 +2,8 @@ import * as fs from 'fs-extra'
 import * as yaml from 'js-yaml'
 import { join } from 'upath'
 
+const schema = yaml.YAML11_SCHEMA
+
 export default class Config {
   public filename: string
   public location: string
@@ -26,7 +28,7 @@ export default class Config {
   public async load(): Promise<void> {
     try {
       const content = await fs.readFile(this.path, this.encoding)
-      this.data = yaml.load(content)
+      this.data = yaml.load(content, { schema })
     } catch (e) {
       this.data = null
     }

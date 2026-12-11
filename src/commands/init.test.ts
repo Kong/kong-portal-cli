@@ -1,11 +1,11 @@
-import tap from 'tap'
+import { test } from '../test'
 import { mkdtemp, readFile, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { setTimeout as delay } from 'timers/promises'
 import init from './init'
 
-tap.test('init creates a workspace config and preserves an existing one', async (t) => {
+test('init creates a workspace config and preserves an existing one', async (t) => {
   const cwd = await mkdtemp(join(tmpdir(), 'portal-init-'))
   t.chdir(cwd)
   t.teardown(() => import('fs/promises').then(({ rm }) => rm(cwd, { recursive: true, force: true })))

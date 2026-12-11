@@ -1,5 +1,5 @@
 import * as fs from 'fs-extra'
-import * as crypto from 'crypto-promise'
+import { createHash } from 'crypto'
 import { toUnix } from 'upath'
 import FileResource from './HTTP/Resources/FileResource'
 
@@ -68,8 +68,9 @@ export default class File implements FileInterface {
   public async getShaSum(algorithm = '256'): Promise<string> {
     await this.read()
 
-    const buffer: Buffer = await crypto.hash('sha' + algorithm)(this.resource.contents)
-    return buffer.toString('hex')
+    return createHash('sha' + algorithm)
+      .update(this.resource.contents || '')
+      .digest('hex')
   }
 
   public isBase64Path(): boolean {

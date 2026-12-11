@@ -1,4 +1,4 @@
-import tap from 'tap'
+import { test } from '../test'
 import { mkdir, mkdtemp, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
@@ -30,7 +30,7 @@ const createWorkspace = async (t): Promise<string> => {
   return cwd
 }
 
-tap.test('Workspace scans nested files and loads themes', async (t) => {
+test('Workspace scans nested files and loads themes', async (t) => {
   await createWorkspace(t)
   const workspace = await Workspace.init('example')
 
@@ -60,7 +60,7 @@ tap.test('Workspace scans nested files and loads themes', async (t) => {
   t.end()
 })
 
-tap.test('Workspace rejects a KONG_ADMIN_TOKEN_FILE inside the workspace', async (t) => {
+test('Workspace rejects a KONG_ADMIN_TOKEN_FILE inside the workspace', async (t) => {
   const cwd = await createWorkspace(t)
   const tokenFile = join(cwd, 'workspaces', 'example', 'token.txt')
   await writeFile(tokenFile, 'file-token\n')
@@ -72,7 +72,7 @@ tap.test('Workspace rejects a KONG_ADMIN_TOKEN_FILE inside the workspace', async
   t.end()
 })
 
-tap.test('Workspace rejects a KONG_ADMIN_TOKEN_FILE outside the workspace directory', async (t) => {
+test('Workspace rejects a KONG_ADMIN_TOKEN_FILE outside the workspace directory', async (t) => {
   const cwd = await createWorkspace(t)
   const tokenFile = join(cwd, 'token.txt')
   await writeFile(tokenFile, 'file-token\n')
@@ -84,7 +84,7 @@ tap.test('Workspace rejects a KONG_ADMIN_TOKEN_FILE outside the workspace direct
   t.end()
 })
 
-tap.test('Workspace loads configuration, environment overrides, and flags', async (t) => {
+test('Workspace loads configuration, environment overrides, and flags', async (t) => {
   const cwd = await createWorkspace(t)
   t.teardown(() => {
     delete process.env.KONG_ADMIN_URL

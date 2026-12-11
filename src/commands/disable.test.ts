@@ -1,17 +1,17 @@
-import tap from 'tap'
+import { test } from '../test'
 import { UsageError } from 'clipanion'
 import disable from './disable'
 import Workspace from '../core/Workspace'
 import RestClient from '../core/HTTP/RestClient'
 
-tap.test('disable updates the portal and handles errors', async (t) => {
+test('disable updates the portal and handles errors', async (t) => {
   const originalInit = Workspace.init
   const originalDisable = RestClient.prototype.disablePortal
   t.teardown(() => {
     Workspace.init = originalInit
     RestClient.prototype.disablePortal = originalDisable
   })
-  Workspace.init = async () => ({ name: 'example', config: { kongAdminUrl: 'http://localhost' } } as Workspace)
+  Workspace.init = async () => ({ name: 'example', config: { kongAdminUrl: 'http://localhost' } }) as Workspace
   let called = false
   RestClient.prototype.disablePortal = async () => {
     called = true
