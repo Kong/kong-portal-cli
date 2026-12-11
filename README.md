@@ -110,6 +110,13 @@ For other issues, [submit a support ticket][kong-support].
 
 [Contributors][cli-contributors].
 
+### Releasing
+
+1. Open a `💎 release X.Y.Z` PR that bumps `version` in `package.json` / `package-lock.json` and adds a `## [X.Y.Z]` section to `CHANGELOG.md`.
+2. Merge it. The [Publish workflow][publish-workflow] runs on every push to `master` and, when the `package.json` version is not yet on npm, publishes it via [trusted publishing][npm-trusted-publishing] (OIDC, with provenance) and creates the `vX.Y.Z` GitHub Release from the CHANGELOG section. No npm token or local `npm publish` is needed.
+
+Merges that don't change the version publish nothing.
+
 [clipanion]: https://github.com/arcanis/clipanion
 [sync-script]: https://github.com/Kong/kong-portal-templates/blob/81382f2c7887cf57bb040a6af5ca716b83cc74f3/bin/sync.js
 [cli-support]: https://github.com/Kong/kong-portal-cli/issues/new
@@ -117,3 +124,5 @@ For other issues, [submit a support ticket][kong-support].
 [cli-contributors]: https://github.com/Kong/kong-portal-cli/contributors
 [kong-support]: https://support.konghq.com/support/s/
 [templates]: https://github.com/Kong/kong-portal-templates
+[publish-workflow]: https://github.com/Kong/kong-portal-cli/actions/workflows/publish.yml
+[npm-trusted-publishing]: https://docs.npmjs.com/trusted-publishers
