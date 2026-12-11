@@ -1,7 +1,8 @@
-import { list as recursiveListFiles } from 'recursive-readdir-async'
 import * as fs from 'fs-extra'
 import { readFileSync } from 'fs'
+import { readdir } from 'fs/promises'
 import { join } from 'upath'
+import { listFiles } from './files'
 
 import WorkspaceConfig from './WorkspaceConfig'
 import WorkspaceTheme from './WorkspaceTheme'
@@ -73,12 +74,8 @@ export default class Workspace {
   }
 
   public async scan(): Promise<File[]> {
-    const files = await recursiveListFiles(this.path, { exclude: ['.DS_Store', 'cli.conf.yaml'] })
-    if (!files || !Array.isArray(files)) {
-      throw new Error(`Unable to scan directories: ${files.error || 'unknown error'}`)
-    }
-
-    this.files = files.map((file) => new File(file.fullname, this.path))
+    const files = await listFiles(this.path, ['.DS_Store', 'cli.conf.yaml'])
+    this.files = files.map((file) => new File(file, this.path))
     return this.files
   }
 
@@ -97,12 +94,9 @@ export default class Workspace {
 
   public async getThemes(): Promise<WorkspaceTheme[]> {
     const workspaceThemes: WorkspaceTheme[] = []
-    let themes: any = await recursiveListFiles(join(this.path, 'themes'), {
-      recursive: false,
-      ignoreFolders: false,
-    })
-
-    themes = themes.filter((element: any): boolean => element.isDirectory)
+    const themes = (await readdir(join(this.path, 'themes'), { withFileTypes: true })).filter((entry) =>
+      entry.isDirectory(),
+    )
 
     for (const theme of themes) {
       workspaceThemes.push(await this.getTheme(theme.name))

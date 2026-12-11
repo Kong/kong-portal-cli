@@ -1,4 +1,4 @@
-import tap from 'tap'
+import { test } from '../test'
 import { createHash } from 'crypto'
 import { mkdir, mkdtemp, readFile, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
@@ -35,7 +35,7 @@ const setup = async (t, response: FileResourceJSON[], config: Record<string, unk
   return path
 }
 
-tap.test('fetch adds new files and ignores specs when configured', async (t) => {
+test('fetch adds new files and ignores specs when configured', async (t) => {
   const path = await setup(
     t,
     [
@@ -54,7 +54,7 @@ tap.test('fetch adds new files and ignores specs when configured', async (t) => 
   t.end()
 })
 
-tap.test('fetch preserves unchanged files and rewrites changed or encoded files', async (t) => {
+test('fetch preserves unchanged files and rewrites changed or encoded files', async (t) => {
   const bytes = Buffer.from([0, 1, 2, 255])
   const encoded = `data:image/png;base64,${bytes.toString('base64')}`
   const response = [
@@ -81,7 +81,7 @@ tap.test('fetch preserves unchanged files and rewrites changed or encoded files'
   t.end()
 })
 
-tap.test('fetch keepEncode currently writes binary assets using the raw data URI decoder', async (t) => {
+test('fetch keepEncode currently writes binary assets using the raw data URI decoder', async (t) => {
   const bytes = Buffer.from([0, 1, 2, 255])
   const encoded = `data:image/png;base64,${bytes.toString('base64')}`
   const path = await setup(t, [
@@ -100,7 +100,7 @@ tap.test('fetch keepEncode currently writes binary assets using the raw data URI
   t.end()
 })
 
-tap.test('fetch reports missing workspaces and tolerates request failures', async (t) => {
+test('fetch reports missing workspaces and tolerates request failures', async (t) => {
   const originalInit = Workspace.init
   const originalGet = RestClient.prototype.getAllFiles
   t.teardown(() => {

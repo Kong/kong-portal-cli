@@ -1,4 +1,4 @@
-import tap from 'tap'
+import { test } from '../test'
 import { createHash } from 'crypto'
 import { mkdir, mkdtemp, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
@@ -55,7 +55,7 @@ const setup = async (t, upstream: FileResourceJSON[], config: Record<string, unk
   return { saved, deleted }
 }
 
-tap.test('sync uploads only changed files and deletes stale remote files', async (t) => {
+test('sync uploads only changed files and deletes stale remote files', async (t) => {
   const same = 'content/same.html'
   const { saved, deleted } = await setup(t, [
     { path: same, checksum: createHash('sha256').update(same).digest('hex') },
@@ -79,7 +79,7 @@ tap.test('sync uploads only changed files and deletes stale remote files', async
   t.end()
 })
 
-tap.test('sync respects ignored specs and skip paths for both writes and deletes', async (t) => {
+test('sync respects ignored specs and skip paths for both writes and deletes', async (t) => {
   const { saved, deleted } = await setup(
     t,
     [{ path: 'content/stale.html' }, { path: 'content/private/stale.html' }, { path: 'specs/stale.yaml' }],
@@ -101,7 +101,7 @@ tap.test('sync respects ignored specs and skip paths for both writes and deletes
   t.end()
 })
 
-tap.test('sync propagates failures and reports missing workspaces', async (t) => {
+test('sync propagates failures and reports missing workspaces', async (t) => {
   const { saved } = await setup(t, [])
   const originalSave = RestClient.prototype.saveFile
   RestClient.prototype.saveFile = async () => {

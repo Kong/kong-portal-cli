@@ -38,6 +38,7 @@
     "templates",
     "fixtures",
     "workspaces",
-    "**/*.test.ts"
+    "**/*.test.ts",
+    "src/test.ts"
   ]
 }
