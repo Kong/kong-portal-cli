@@ -15,6 +15,10 @@ jobs:
         os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
       - uses: actions/checkout@ee0669bd1cc54295c223e0bb666b733df41de1c5
       - uses: actions/setup-node@f1f314fca9dfce2769ece7d933488f076716723e
         name: Use Node.js ${{ matrix.node-version }}
@@ -55,6 +59,10 @@ jobs:
     runs-on: ubuntu-latest
     if: needs.build.outputs.COVERALLS != 'failure'
     steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
       - name: Coveralls Finished
         uses: coverallsapp/github-action@09b709cf6a16e30b0808ba050c7a6e8a5ef13f8d
         with:
