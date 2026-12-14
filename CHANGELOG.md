@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.7.0] - 2026-12-14
+### Changed
+- Require Node >= 20.19.0 (chokidar 6 drops support for earlier 20.x releases)
+- Bump runtime dependencies: axios from 1.20.0 to 1.22.0, chokidar from 4.0.3 to 6.0.1, clipanion from 2.6.2 to 3.2.1, fs-extra from 11.4.0 to 11.4.1, isbinaryfile from 4.0.10 to 5.0.7, js-yaml from 4.3.2 to 5.6.0, upath from 1.2.0 to 3.0.8
+- Migrate commands to the clipanion 3 API; the CLI surface is unchanged
+- Parse `cli.conf.yaml` with the YAML 1.1 schema so merge keys and scalar handling match js-yaml 4
+- Replace `crypto-promise` and `recursive-readdir-async` with `node:crypto` and an internal directory walker
+- Publish only `bin`, `README.md`, and `LICENSE` via the new `files` allowlist, down from 57 files to 24 in the packed artifact
+### Fixed
+- `npm audit` is back to 0 vulnerabilities, including the `follow-redirects` credential-leak advisories in the axios dependency tree
+
 ## [3.6.4] - 2026-11-03
 ### Fixed
 - Resolve all 63 open Dependabot alerts: bump axios from 0.28.1 to 1.20.0, js-yaml from 3.13.1 to 4.3.2, chokidar from 3.0.1 to 4.0.3, fs-extra from 8.0.1 to 11.4.0, ora from 3.4.0 to 5.4.1, tap from 16.3.8 to 21.1.0, and typescript from 4.7.4 to 5.9.3; drop unused body-parser and chalk
