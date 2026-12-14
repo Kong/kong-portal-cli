@@ -23,9 +23,10 @@ const expectMissingWorkspace = async (promise: Promise<unknown>): Promise<void> 
 }
 
 test('CLI exposes help, version aliases, and command-specific help', async (t) => {
+  const { version } = JSON.parse(await readFile(join(process.cwd(), 'package.json'), 'utf8'))
   for (const flag of ['--version', '-v', '-V']) {
     const { stdout, stderr } = await execute(process.execPath, [cli, flag])
-    t.match(stdout, /Kong Portal CLI Tool, version 3\.6\.4/)
+    t.equal(stdout, `Kong Portal CLI Tool, version ${version}\n`)
     t.equal(stderr, '')
   }
   for (const flag of ['--help', '-h', '-H']) {
