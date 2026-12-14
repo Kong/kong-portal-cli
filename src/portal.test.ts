@@ -1,4 +1,4 @@
-import tap from 'tap'
+import { test } from './test'
 import { execFile } from 'child_process'
 import { mkdtemp, readFile } from 'fs/promises'
 import { tmpdir } from 'os'
@@ -8,7 +8,7 @@ import { promisify } from 'util'
 const execute = promisify(execFile)
 const cli = join(process.cwd(), 'bin', 'src', 'portal.js')
 
-tap.before(async () => {
+test.before(async () => {
   await execute(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'build'])
 })
 
@@ -22,7 +22,7 @@ const expectMissingWorkspace = async (promise: Promise<unknown>): Promise<void> 
   }
 }
 
-tap.test('CLI exposes help, version aliases, and command-specific help', async (t) => {
+test('CLI exposes help, version aliases, and command-specific help', async (t) => {
   for (const flag of ['--version', '-v', '-V']) {
     const { stdout, stderr } = await execute(process.execPath, [cli, flag])
     t.match(stdout, /Kong Portal CLI Tool, version 3\.6\.4/)
@@ -40,7 +40,7 @@ tap.test('CLI exposes help, version aliases, and command-specific help', async (
   t.end()
 })
 
-tap.test('CLI initializes workspaces and rejects invalid invocations', async (t) => {
+test('CLI initializes workspaces and rejects invalid invocations', async (t) => {
   const cwd = await mkdtemp(join(tmpdir(), 'portal-cli-'))
   t.teardown(() => import('fs/promises').then(({ rm }) => rm(cwd, { recursive: true, force: true })))
   await execute(process.execPath, [cli, 'init', 'example'], { cwd })
@@ -52,7 +52,7 @@ tap.test('CLI initializes workspaces and rejects invalid invocations', async (t)
   t.end()
 })
 
-tap.test('CLI parses boolean and repeated path flags', async (t) => {
+test('CLI parses boolean and repeated path flags', async (t) => {
   const cwd = await mkdtemp(join(tmpdir(), 'portal-cli-'))
   t.teardown(() => import('fs/promises').then(({ rm }) => rm(cwd, { recursive: true, force: true })))
   const args = ['example', '-P', '-D', '-I', '-S', 'content', '-S', 'themes']

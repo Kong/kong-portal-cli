@@ -1,7 +1,7 @@
-import tap from 'tap'
+import { test } from '../test'
 import WorkspaceConfig from './WorkspaceConfig'
 
-tap.test('WorkspaceConfig maps YAML keys to settings', (t) => {
+test('WorkspaceConfig maps YAML keys to settings', (t) => {
   const config = new WorkspaceConfig('workspace', 'cli.conf.yaml')
   config.data = {}
 

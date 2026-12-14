@@ -1,10 +1,10 @@
-import tap from 'tap'
+import { test } from '../test'
 import { mkdir, mkdtemp, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import WorkspaceTheme from './WorkspaceTheme'
 
-tap.test('WorkspaceTheme scans assets, layouts, and partials and reports totals', async (t) => {
+test('WorkspaceTheme scans assets, layouts, and partials and reports totals', async (t) => {
   const location = await mkdtemp(join(tmpdir(), 'portal-theme-'))
   t.teardown(() => import('fs/promises').then(({ rm }) => rm(location, { recursive: true, force: true })))
   const theme = new WorkspaceTheme(location, 'default')
@@ -27,7 +27,7 @@ tap.test('WorkspaceTheme scans assets, layouts, and partials and reports totals'
   t.end()
 })
 
-tap.test('WorkspaceTheme reports zero files before scanning', (t) => {
+test('WorkspaceTheme reports zero files before scanning', (t) => {
   const theme = new WorkspaceTheme('workspace', 'default')
   theme.outputStatsToConsole()
   t.equal(theme.assets, null)

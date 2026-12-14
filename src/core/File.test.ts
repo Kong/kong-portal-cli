@@ -1,4 +1,4 @@
-import tap from 'tap'
+import { test } from '../test'
 import { createHash } from 'crypto'
 import { mkdtemp, mkdir, readFile, writeFile } from 'fs/promises'
 import { tmpdir } from 'os'
@@ -11,7 +11,7 @@ const createWorkspace = async (t): Promise<string> => {
   return path
 }
 
-tap.test('File reads, writes, hashes, and detects existing files', async (t) => {
+test('File reads, writes, hashes, and detects existing files', async (t) => {
   const workspace = await createWorkspace(t)
   const path = join(workspace, 'content', 'index.html')
   const file = new File(path, workspace)
@@ -34,7 +34,7 @@ tap.test('File reads, writes, hashes, and detects existing files', async (t) => 
   t.end()
 })
 
-tap.test('File encodes and decodes binary theme assets', async (t) => {
+test('File encodes and decodes binary theme assets', async (t) => {
   const workspace = await createWorkspace(t)
   const path = join(workspace, 'themes', 'default', 'assets', 'images', 'pixel.png')
   const file = new File(path, workspace)
@@ -59,7 +59,7 @@ tap.test('File encodes and decodes binary theme assets', async (t) => {
   t.end()
 })
 
-tap.test('File writes text inside an asset directory without encoding it', async (t) => {
+test('File writes text inside an asset directory without encoding it', async (t) => {
   const workspace = await createWorkspace(t)
   const path = join(workspace, 'themes', 'default', 'assets', 'readme.txt')
   await mkdir(join(workspace, 'themes', 'default', 'assets'), { recursive: true })

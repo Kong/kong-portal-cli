@@ -1,4 +1,4 @@
-import tap from 'tap'
+import { test } from '../../test'
 import { createServer, IncomingMessage, Server } from 'http'
 import { AddressInfo } from 'net'
 import { AxiosError } from 'axios'
@@ -40,7 +40,7 @@ const createClient = (url: string, configure?: (config: WorkspaceConfig) => void
   return new RestClient(config, 'default')
 }
 
-tap.test('RestClient configures requests, authentication, agents, and payload limits', async (t) => {
+test('RestClient configures requests, authentication, agents, and payload limits', async (t) => {
   const client = createClient('http://localhost/', (config) => {
     config.data.headers = { 'X-Custom': 'value' }
     config.data.kong_admin_token = 'token'
@@ -62,7 +62,7 @@ tap.test('RestClient configures requests, authentication, agents, and payload li
   t.end()
 })
 
-tap.test('RestClient sends requests and follows pagination', async (t) => {
+test('RestClient sends requests and follows pagination', async (t) => {
   const { server, requests, url } = await startServer((request, response) => {
     if (request.url === '/default/files?page=2') {
       response.end(JSON.stringify({ data: [{ path: 'content/second.html' }] }))
@@ -85,7 +85,7 @@ tap.test('RestClient sends requests and follows pagination', async (t) => {
   t.end()
 })
 
-tap.test('RestClient saves, deletes, enables, and disables portal resources', async (t) => {
+test('RestClient saves, deletes, enables, and disables portal resources', async (t) => {
   const { server, requests, url } = await startServer((_request, response) => response.end('{}'))
   t.teardown(() => new Promise<void>((resolve) => server.close(() => resolve())))
   const client = createClient(url)
@@ -120,7 +120,7 @@ tap.test('RestClient saves, deletes, enables, and disables portal resources', as
   t.end()
 })
 
-tap.test('RestClient supports the deprecated upstream setting and rejects missing URLs', async (t) => {
+test('RestClient supports the deprecated upstream setting and rejects missing URLs', async (t) => {
   const upstream = createClient('', (config) => {
     config.data = { upstream: 'https://admin.example.com/default' }
   })
@@ -129,7 +129,7 @@ tap.test('RestClient supports the deprecated upstream setting and rejects missin
   t.end()
 })
 
-tap.test('RestClient rejects malformed replies and propagates write failures', async (t) => {
+test('RestClient rejects malformed replies and propagates write failures', async (t) => {
   const { server, url } = await startServer((_request, response) => {
     response.statusCode = 500
     response.end('failure')
@@ -144,7 +144,7 @@ tap.test('RestClient rejects malformed replies and propagates write failures', a
   t.end()
 })
 
-tap.test('RestClient explains common request errors and retains error responses', (t) => {
+test('RestClient explains common request errors and retains error responses', (t) => {
   const client = createClient('http://localhost/')
   t.match(client.handleError({ message: 'Request body larger than maxBodyLength limit' } as AxiosError), /10mb/)
   t.match(client.handleError({ message: 'Unauthorized', response: { status: 401 } } as AxiosError), /admin token/)

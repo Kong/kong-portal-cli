@@ -1,9 +1,9 @@
-import * as rs from 'recursive-readdir-async'
 import * as fs from 'fs-extra'
 import { join } from 'upath'
 
 import Config from './Config'
 import File from './File'
+import { listFiles } from './files'
 
 export default class WorkspaceTheme {
   public name: string
@@ -16,9 +16,9 @@ export default class WorkspaceTheme {
   public layoutsPath: string
   public partialsPath: string
 
-  public assets: [] | null
-  public layouts: [] | null
-  public partials: [] | null
+  public assets: File[] | null
+  public layouts: File[] | null
+  public partials: File[] | null
 
   public constructor(location: string, name: string) {
     this.name = name
@@ -37,24 +37,20 @@ export default class WorkspaceTheme {
   }
 
   public async scanAssets(): Promise<void> {
-    const assets = await rs.list(this.assetsPath, { exclude: ['.DS_Store'] })
-    this.assets = this.mapFilesToContent(assets)
+    this.assets = await this.scanFiles(this.assetsPath)
   }
 
   public async scanLayouts(): Promise<void> {
-    const layouts = await rs.list(this.layoutsPath, { exclude: ['.DS_Store'] })
-    this.layouts = this.mapFilesToContent(layouts)
+    this.layouts = await this.scanFiles(this.layoutsPath)
   }
 
   public async scanPartials(): Promise<void> {
-    const partials = await rs.list(this.partialsPath, { exclude: ['.DS_Store'] })
-    this.partials = this.mapFilesToContent(partials)
+    this.partials = await this.scanFiles(this.partialsPath)
   }
 
-  private mapFilesToContent(files): [] {
-    return files.map((file: any): File => {
-      return new File(file.fullname, this.location)
-    })
+  private async scanFiles(path: string): Promise<File[]> {
+    const files = await listFiles(path, ['.DS_Store'])
+    return files.map((file) => new File(file, this.location))
   }
 
   public async addLayout(): Promise<void> {

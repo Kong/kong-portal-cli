@@ -1,7 +1,7 @@
-import tap from 'tap'
+import { test } from '../test'
 import { UsageError } from 'clipanion'
 
-tap.test('Should succeed', async (t): Promise<void> => {
+test('Should succeed', async (t) => {
   let spinnerFailCalled = false
   let spinnerSucceedCalled = false
   const _e = t.mockRequire('./enable', {
@@ -43,7 +43,7 @@ tap.test('Should succeed', async (t): Promise<void> => {
   t.end()
 })
 
-tap.test('Fail because of missing workspace', async (t): Promise<void> => {
+test('Fail because of missing workspace', async (t) => {
   const _e = t.mockRequire('./enable', {
     clipanion: { UsageError },
     '../core/Workspace': {
@@ -64,7 +64,7 @@ tap.test('Fail because of missing workspace', async (t): Promise<void> => {
     })
 })
 
-tap.test('Fail because of portal enablement error', async (t): Promise<void> => {
+test('Fail because of portal enablement error', async (t) => {
   let spinnerFailCalled = false
   let spinnerSucceedCalled = false
   const _e = t.mockRequire('./enable', {

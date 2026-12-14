@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { Cli, Command } from 'clipanion'
+import { Cli, Command, Option } from 'clipanion'
 
 import Init from './commands/init'
 import Deploy from './commands/deploy'
@@ -27,10 +27,9 @@ class InitCommand extends Command {
     `,
   })
 
-  @Command.String({ required: true })
-  public workspace!: string
+  public workspace = Option.String({ required: true })
 
-  @Command.Path(`init`)
+  public static paths = [[`init`]]
   public async execute(): Promise<void> {
     await Init(this)
   }
@@ -48,25 +47,19 @@ class DeployCommand extends Command {
     If \`-S,--skip-path\` option is given files or directories that match the path will be skipped during the deploy. The \`--skip-path\` option can be repeated.`,
   })
 
-  @Command.String({ required: true })
-  public workspace!: string
+  public workspace = Option.String({ required: true })
 
-  @Command.Boolean(`-P,--preserve`)
-  public preserve = false
+  public preserve = Option.Boolean(`-P,--preserve`, false)
 
-  @Command.Boolean(`-W,--watch`)
-  public watch = false
+  public watch = Option.Boolean(`-W,--watch`, false)
 
-  @Command.Boolean(`-D,--disable-ssl-verification`)
-  public disableSSLVerification = false
+  public disableSSLVerification = Option.Boolean(`-D,--disable-ssl-verification`, false)
 
-  @Command.Boolean(`-I,--ignore-specs`)
-  public ignoreSpecs = false
+  public ignoreSpecs = Option.Boolean(`-I,--ignore-specs`, false)
 
-  @Command.Array(`-S,--skip-path`)
-  public skipPath: string[] = []
+  public skipPath = Option.Array(`-S,--skip-path`, [])
 
-  @Command.Path(`deploy`)
+  public static paths = [[`deploy`]]
   public async execute(): Promise<void> {
     await Deploy(this)
   }
@@ -84,25 +77,19 @@ class SyncCommand extends Command {
     If \`-v,--verbose\` option is given, the command will print more details about the files synchronization process`,
   })
 
-  @Command.String({ required: true })
-  public workspace!: string
+  public workspace = Option.String({ required: true })
 
-  @Command.Boolean(`-W,--watch`)
-  public watch = false
+  public watch = Option.Boolean(`-W,--watch`, false)
 
-  @Command.Boolean(`-D,--disable-ssl-verification`)
-  public disableSSLVerification = false
+  public disableSSLVerification = Option.Boolean(`-D,--disable-ssl-verification`, false)
 
-  @Command.Boolean(`-I,--ignore-specs`)
-  public ignoreSpecs = false
+  public ignoreSpecs = Option.Boolean(`-I,--ignore-specs`, false)
 
-  @Command.Array(`-S,--skip-path`)
-  public skipPath: string[] = []
+  public skipPath = Option.Array(`-S,--skip-path`, [])
 
-  @Command.Boolean(`-v,--verbose`)
-  public verbose = false
+  public verbose = Option.Boolean(`-v,--verbose`, false)
 
-  @Command.Path(`sync`)
+  public static paths = [[`sync`]]
   public async execute(): Promise<void> {
     await Sync(this)
   }
@@ -119,19 +106,15 @@ class FetchCommand extends Command {
     If \`-I,--ignore-specs\` option is given or \`ignore_specs: true\` is set in \`cli.conf.yaml\`, the '\\specs' folder will be ignored.`,
   })
 
-  @Command.String({ required: true })
-  public workspace!: string
+  public workspace = Option.String({ required: true })
 
-  @Command.Boolean(`-K,--keep-encode`)
-  public keepEncode = false
+  public keepEncode = Option.Boolean(`-K,--keep-encode`, false)
 
-  @Command.Boolean(`-D,--disable-ssl-verification`)
-  public disableSSLVerification = false
+  public disableSSLVerification = Option.Boolean(`-D,--disable-ssl-verification`, false)
 
-  @Command.Boolean(`-I,--ignore-specs`)
-  public ignoreSpecs = false
+  public ignoreSpecs = Option.Boolean(`-I,--ignore-specs`, false)
 
-  @Command.Path(`fetch`)
+  public static paths = [[`fetch`]]
   public async execute(): Promise<void> {
     await Fetch(this)
   }
@@ -147,19 +130,15 @@ class WipeCommand extends Command {
     If \`-S,--skip-path\` option is given files or directories that match the path will be ignored. The \`--skip-path\` option can be repeated.`,
   })
 
-  @Command.String({ required: true })
-  public workspace!: string
+  public workspace = Option.String({ required: true })
 
-  @Command.Boolean(`-D,--disable-ssl-verification`)
-  public disableSSLVerification = false
+  public disableSSLVerification = Option.Boolean(`-D,--disable-ssl-verification`, false)
 
-  @Command.Boolean(`-I,--ignore-specs`)
-  public ignoreSpecs = false
+  public ignoreSpecs = Option.Boolean(`-I,--ignore-specs`, false)
 
-  @Command.Array(`-S,--skip-path`)
-  public skipPath: string[] = []
+  public skipPath = Option.Array(`-S,--skip-path`, [])
 
-  @Command.Path(`wipe`)
+  public static paths = [[`wipe`]]
   public async execute(): Promise<void> {
     await Wipe(this)
   }
@@ -170,10 +149,9 @@ class ConfigCommand extends Command {
     description: 'Output configuration of the portal on the given workspace, locally.',
   })
 
-  @Command.String({ required: true })
-  public workspace!: string
+  public workspace = Option.String({ required: true })
 
-  @Command.Path(`config`)
+  public static paths = [[`config`]]
   public async execute(): Promise<void> {
     await Config(this)
   }
@@ -187,13 +165,11 @@ class EnableCommand extends Command {
     If \`-D,--disable-ssl-verification\` option is given or \`disable_ssl_verification: true\` is set in \`cli.conf.yaml\`, SSL verification will be disabled to allow for use of self-signed certs.`,
   })
 
-  @Command.String({ required: true })
-  public workspace!: string
+  public workspace = Option.String({ required: true })
 
-  @Command.Boolean(`-D,--disable-ssl-verification`)
-  public disableSSLVerification = false
+  public disableSSLVerification = Option.Boolean(`-D,--disable-ssl-verification`, false)
 
-  @Command.Path(`enable`)
+  public static paths = [[`enable`]]
   public async execute(): Promise<void> {
     await Enable(this)
   }
@@ -207,13 +183,11 @@ class DisableCommand extends Command {
     If \`-D,--disable-ssl-verification\` option is given or \`disable_ssl_verification: true\` is set in \`cli.conf.yaml\`, SSL verification will be disabled to allow for use of self-signed certs.`,
   })
 
-  @Command.String({ required: true })
-  public workspace!: string
+  public workspace = Option.String({ required: true })
 
-  @Command.Boolean(`-D,--disable-ssl-verification`)
-  public disableSSLVerification = false
+  public disableSSLVerification = Option.Boolean(`-D,--disable-ssl-verification`, false)
 
-  @Command.Path(`disable`)
+  public static paths = [[`disable`]]
   public async execute(): Promise<void> {
     await Disable(this)
   }
@@ -224,9 +198,7 @@ class VersionCommand extends Command {
     description: 'Display version',
   })
 
-  @Command.Path(`--version`)
-  @Command.Path(`-v`)
-  @Command.Path(`-V`)
+  public static paths = [[`--version`], [`-v`], [`-V`]]
   public async execute(): Promise<void> {
     this.context.stdout.write(`${cli.binaryLabel}, version ${cli.binaryVersion}\n`)
   }
@@ -237,9 +209,7 @@ class HelpCommand extends Command {
     description: 'Display help text',
   })
 
-  @Command.Path(`--help`)
-  @Command.Path(`-h`)
-  @Command.Path(`-H`)
+  public static paths = [[`--help`], [`-h`], [`-H`]]
   public async execute(): Promise<void> {
     this.context.stdout.write(this.cli.usage(null))
   }

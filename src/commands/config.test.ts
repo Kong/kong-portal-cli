@@ -1,18 +1,8 @@
-import tap from 'tap'
-// import config from './config'
+import { test } from '../test'
 import { UsageError } from 'clipanion'
 
-// tap.test('Succeed', async t => {
-//   const _config = tap.mockRequire('./config', {
-//     '../core/Workspace': {},
-//     '../core/Config': {}
-//   })
-//   await _config({ workspace: 'foo' })
-//
-// })
-
-tap.test('Fails because missing workspace', async (t) => {
-  const _config = tap.mockRequire('./config', {
+test('Fails because missing workspace', async (t) => {
+  const _config = t.mockRequire('./config', {
     clipanion: { UsageError },
     '../core/Workspace': {
       exists: async () => {
@@ -34,11 +24,11 @@ tap.test('Fails because missing workspace', async (t) => {
   t.end()
 })
 
-tap.test('Fails because missing theme', async (t) => {
+test('Fails because missing theme', async (t) => {
   const noop = () => {
     return
   }
-  const _config = tap.mockRequire('./config', {
+  const _config = t.mockRequire('./config', {
     clipanion: { UsageError },
     '../core/Workspace': {
       exists: async () => true,

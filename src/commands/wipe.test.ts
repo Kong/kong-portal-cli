@@ -1,11 +1,11 @@
-import tap from 'tap'
+import { test } from '../test'
 import { UsageError } from 'clipanion'
 import wipe from './wipe'
 import Workspace from '../core/Workspace'
 import RestClient from '../core/HTTP/RestClient'
 import FileResource from '../core/HTTP/Resources/FileResource'
 
-tap.test('wipe deletes remote files while honoring spec and path filters', async (t) => {
+test('wipe deletes remote files while honoring spec and path filters', async (t) => {
   const originalInit = Workspace.init
   const originalGet = RestClient.prototype.getAllFiles
   const originalDelete = RestClient.prototype.deleteFile
@@ -19,7 +19,7 @@ tap.test('wipe deletes remote files while honoring spec and path filters', async
     ({
       name: 'example',
       config: { ignoreSpecs: true, skipPaths: ['content/private'], kongAdminUrl: 'http://localhost' },
-    } as Workspace)
+    }) as Workspace
   RestClient.prototype.getAllFiles = async () => [
     new FileResource({ path: 'content/public.html' }),
     new FileResource({ path: 'content/private.html' }),
@@ -36,14 +36,14 @@ tap.test('wipe deletes remote files while honoring spec and path filters', async
   t.end()
 })
 
-tap.test('wipe handles remote errors and missing workspaces', async (t) => {
+test('wipe handles remote errors and missing workspaces', async (t) => {
   const originalInit = Workspace.init
   const originalGet = RestClient.prototype.getAllFiles
   t.teardown(() => {
     Workspace.init = originalInit
     RestClient.prototype.getAllFiles = originalGet
   })
-  Workspace.init = async () => ({ name: 'example', config: { kongAdminUrl: 'http://localhost' } } as Workspace)
+  Workspace.init = async () => ({ name: 'example', config: { kongAdminUrl: 'http://localhost' } }) as Workspace
   RestClient.prototype.getAllFiles = async () => {
     throw new Error('unavailable')
   }
